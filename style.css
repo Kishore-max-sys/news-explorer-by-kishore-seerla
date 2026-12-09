@@ -33,6 +33,7 @@
         border-radius:6px;
         border-style:none;
         height:30px;
+        margin-right:10px;
 }
 .category-button:hover{
         cursor:pointer;
@@ -45,12 +46,12 @@
 .heading{
        font-weight:bolder;
        font-family: Arial; 
-       margin-bottom:0px;
 }
 .filter-news-input{
         padding:10px;
         border-radius:6px;
         border: 1px solid lightblue;
+        width:100%;
 }
 .show-more-button{
         background-color:transparent;
