@@ -26,9 +26,38 @@
         margin-bottom:0px;
 }
 .highlight{
-        background-color: #ffeb3b;
+        background-color: rgb(240, 49, 49);
+}
+.category-button{
+        width:100px;
+        border-radius:6px;
+        border-style:none;
+        height:30px;
+}
+.category-button:hover{
+        cursor:pointer;
 }
 .active{
-        background-color: #007bff;
+        background-color: black;
+        border-style:solid;
         color: white;
+}
+.heading{
+       font-weight:bolder;
+       font-family: Arial; 
+       margin-bottom:0px;
+}
+.filter-news-input{
+        padding:10px;
+        border-radius:6px;
+        border: 1px solid lightblue;
+}
+.show-more-button{
+        background-color:transparent;
+        color:blue;
+        border:none;
+}
+.show-more-button:hover{
+        text-decoration:underline;
+        cursor:pointer;
 }

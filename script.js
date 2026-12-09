@@ -372,13 +372,14 @@ const highlightText=(text,searchTerm)=>{
         if(!searchTerm){
                 return text;
         }
+        const lowerText=text.toLowerCase();
         let highlightedText='';
         let startIndex=0;
-        let endIndex=text.toLowerCase().indexOf(searchTerm,startIndex);
+        let endIndex=lowerText.indexOf(searchTerm,startIndex);
         while(endIndex!==-1){
                 highlightedText+=text.slice(startIndex,endIndex)+'<span class="highlight">'+text.substring(endIndex,endIndex+searchTerm.length)+'</span>';
                 startIndex=endIndex+searchTerm.length;
-                endIndex=text.toLowerCase().indexOf(searchTerm,startIndex);
+                endIndex=lowerText.indexOf(searchTerm,startIndex);
         }
         highlightedText+=text.slice(startIndex);
         return highlightedText;
@@ -394,35 +395,22 @@ const filterNews=()=>{
         });
         initialLayout();
 }
-const filterNewsByCategory=()=>{
-        filteredNews=[];
-        categoryButtons.filter((button)=>button.classList.contains('active'))
-        .forEach((button) =>{
-                if(button.dataset.category==='all'){
-                        filteredNews=[...newsData];
-                        return;
-                }
-                filteredNews=[...filteredNews,...newsData.filter((newsItem)=>newsItem.category===button.dataset.category)];
-        });
-        filteredNews.sort((a,b)=>{
-                const dateA=new Date(a.dateAndTime.split(',')[0].split('/').reverse().join('-'));
-                const dateB=new Date(b.dateAndTime.split(',')[0].split('/').reverse().join('-'));
-                return dateB-dateA;
-        });
+const filterNewsByCategory=(activeCategories)=>{
+        filteredNews=activeCategories.includes('all')?newsData:newsData.filter((newsItem)=>activeCategories
+        .includes(newsItem.category));
 };
 categoriesContainer.addEventListener('click',(event)=>{
         if(event.target.classList.contains('category-button')){
                 event.target.classList.toggle('active');
-                if(event.target.dataset.category!=='all' && event.target.classList.contains('active')){
-                        allCategoryButton.classList.remove('active');
-                }else if(event.target.dataset.category==='all'){
-                        categoryButtons.forEach((button)=>{
-                                if(button.dataset.category!=='all'){
-                                        button.classList.remove('active');
-                                }
+                const activeCategories=categoryButtons.filter((button)=>button.classList.contains('active'))
+                .map((button)=>button.dataset.category);
+                if(activeCategories.includes('all')){
+                        categoryButtons.filter((button)=>button.classList.contains('active')&&button.dataset.category!=='all')
+                        .forEach((button)=>{
+                                button.classList.remove('active');
                         });
                 }
-                filterNewsByCategory();
+                filterNewsByCategory(activeCategories);
                 categoryFilteredNews=filteredNews;
                 filterNews();
         }
@@ -430,16 +418,18 @@ categoriesContainer.addEventListener('click',(event)=>{
 filterNewsInput.addEventListener('input',()=>{
         clearTimeout(filterNewsInput.dataset.timeoutId);
         filterNewsInput.dataset.timeoutId=setTimeout(()=>{
+                clearTimeout(filterNewsInput.dataset.timeoutId);
                 filterNews();
         },300);
 })
-showMoreButton.addEventListener('click',()=>{
-        if(showMoreButton.textContent==='Show Less'){
+showMoreButton.addEventListener('click',(event)=>{
+        if(showMoreButton.textContent==='Show less'){
+                showMoreButton.textContent='Show more';
                 initialLayout();
-                showMoreButton.textContent='Show More';
         }else{
+                event.preventDefault();
                 loadAllNews();
-                showMoreButton.textContent='Show Less';
+                showMoreButton.textContent='Show less';
         }
 });
 const createNewsCard=(newsItem)=>{
@@ -452,7 +442,11 @@ const createNewsCard=(newsItem)=>{
         newsTitle.innerHTML = newsItem.title;
         const newsDate= document.createElement('p');
         newsDate.classList.add('news-date');
-        newsDate.textContent = `${date.getDate()}${dateSuffix[date.getDate()]||dateSuffix[(date.getDate()-20)%10]||dateSuffix[0]} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        newsDate.textContent = `${date.getDate()}${
+                dateSuffix[date.getDate()]||
+                dateSuffix[(date.getDate()-20)%10]||
+                dateSuffix[0]
+        } ${months[date.getMonth()]} ${date.getFullYear()}`;
         const newsContent = document.createElement('p');
         newsContent.classList.add('news-content');
         newsContent.innerHTML = newsItem.content;    
@@ -480,7 +474,11 @@ const initialLayout=()=> {
         newsTitle.innerHTML = firstNewsItem.title;
         const newsDate= document.createElement('p');
         newsDate.classList.add('news-date');
-        newsDate.textContent = `${date.getDate()}${dateSuffix[date.getDate()]||dateSuffix[(date.getDate()-20)%10]||dateSuffix[0]} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        newsDate.textContent = `${date.getDate()}${
+                dateSuffix[date.getDate()]||
+                dateSuffix[(date.getDate()-20)%10]||
+                dateSuffix[0]
+        } ${months[date.getMonth()]} ${date.getFullYear()}`;
         const newsContent = document.createElement('p');
         newsContent.classList.add('news-content');
         newsContent.innerHTML = firstNewsItem.content;
@@ -491,7 +489,7 @@ const initialLayout=()=> {
         filteredNews.slice(1,7).forEach((newsItem) => {
                 newsCardLayout.appendChild(createNewsCard(newsItem));
         });
-        if(showMoreButton.textContent==='Show Less'){
+        if(showMoreButton.textContent==='Show less'){
                 loadAllNews();
         }
 }
