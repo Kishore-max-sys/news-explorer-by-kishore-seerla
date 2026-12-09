@@ -1,0 +1,34 @@
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    width: 40%;
+    margin: 0 auto;
+    gap: 18px;
+}
+
+.first-news-card,.news-card {
+    padding: 10px;
+    border-radius: 10px;
+    background-color: #f9f9f9;
+}
+
+.news-card-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 18px;
+}
+.news-date{
+        font-size: 16px;
+        margin-top:0px;
+}
+.news-title{
+        margin-bottom:0px;
+}
+.highlight{
+        background-color: #ffeb3b;
+}
+.active{
+        background-color: #007bff;
+        color: white;
+}
