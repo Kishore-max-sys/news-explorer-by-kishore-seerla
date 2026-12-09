@@ -402,14 +402,17 @@ const filterNewsByCategory=(activeCategories)=>{
 categoriesContainer.addEventListener('click',(event)=>{
         if(event.target.classList.contains('category-button')){
                 event.target.classList.toggle('active');
-                const activeCategories=categoryButtons.filter((button)=>button.classList.contains('active'))
-                .map((button)=>button.dataset.category);
-                if(activeCategories.includes('all')){
+               
+                if(event.target.dataset.category==='all'){
                         categoryButtons.filter((button)=>button.classList.contains('active')&&button.dataset.category!=='all')
                         .forEach((button)=>{
                                 button.classList.remove('active');
                         });
+                }else{
+                        allCategoryButton.classList.remove('active');
                 }
+                const activeCategories=categoryButtons.filter((button)=>button.classList.contains('active'))
+                .map((button)=>button.dataset.category);
                 filterNewsByCategory(activeCategories);
                 categoryFilteredNews=filteredNews;
                 filterNews();
