@@ -363,7 +363,6 @@ allCategoryButton.classList.add('active');
 const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const dateSuffix=['th','st','nd','rd'];
 const newsCardLayout=document.querySelector('.news-card-layout');
-const firstNewsCard=document.querySelector('.first-news-card');
 const showMoreButton=document.querySelector('.show-more-button');
 const categoriesContainer=document.querySelector('.categories-container');
 const categoryButtons=Array.from(document.querySelectorAll('.category-button'));
@@ -459,7 +458,6 @@ const createNewsCard=(newsItem)=>{
         return newsCard;
 };
 const initialLayout=()=> {
-        firstNewsCard.innerHTML='';
         newsCardLayout.innerHTML='';
         showMoreButton.style.display=filteredNews.length>7 ? 'block' : 'none';
         if(filteredNews.length===0){
@@ -469,27 +467,7 @@ const initialLayout=()=> {
                 firstNewsCard.appendChild(noNewsMessage);
                 return;
         }
-        const firstNewsItem=filteredNews[0];
-        const dateString= firstNewsItem.dateAndTime.split(',')[0];
-        const date=new Date(dateString.split('/').reverse().join('-'));
-        const newsTitle = document.createElement('h2');
-        newsTitle.classList.add('news-title');
-        newsTitle.innerHTML = firstNewsItem.title;
-        const newsDate= document.createElement('p');
-        newsDate.classList.add('news-date');
-        newsDate.textContent = `${date.getDate()}${
-                dateSuffix[date.getDate()]||
-                dateSuffix[(date.getDate()-20)%10]||
-                dateSuffix[0]
-        } ${months[date.getMonth()]} ${date.getFullYear()}`;
-        const newsContent = document.createElement('p');
-        newsContent.classList.add('news-content');
-        newsContent.innerHTML = firstNewsItem.content;
-        firstNewsCard.appendChild(newsTitle);
-        firstNewsCard.appendChild(newsDate);
-        firstNewsCard.appendChild(newsContent); 
-
-        filteredNews.slice(1,7).forEach((newsItem) => {
+        filteredNews.slice(0,7).forEach((newsItem) => {
                 newsCardLayout.appendChild(createNewsCard(newsItem));
         });
         if(showMoreButton.textContent==='Show less'){
@@ -498,9 +476,9 @@ const initialLayout=()=> {
 }
 
 const loadAllNews=() => {
-        filteredNews.slice(7).forEach((newsItem,index) => {
-                newsCardLayout.appendChild(createNewsCard(newsItem));
-        });
+    filteredNews.slice(7).forEach((newsItem,index) => {
+        newsCardLayout.appendChild(createNewsCard(newsItem));
+    });
 }
 
 initialLayout();
