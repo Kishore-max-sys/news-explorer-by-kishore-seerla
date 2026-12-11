@@ -351,134 +351,180 @@ const newsData = [
     dateAndTime: '17/03/2023, 11:58:52',
   },
 ];
-newsData.sort((a,b)=>{
-        const dateA=new Date(a.dateAndTime.split(',')[0].split('/').reverse().join('-'));
-        const dateB=new Date(b.dateAndTime.split(',')[0].split('/').reverse().join('-'));
-        return dateB-dateA;
-});
-let filteredNews=newsData;
-let categoryFilteredNews=newsData;
-const allCategoryButton=document.querySelector('#all-category-button');
+
+function sortNews(){
+  newsData.sort((a,b)=>{
+    const dateA=new Date(a.dateAndTime.split(',')[0].split('/').reverse().join('-'));
+    const dateB=new Date(b.dateAndTime.split(',')[0].split('/').reverse().join('-'));
+    return dateB-dateA;
+  });
+}
+
+let filteredNews;
+let categoryFilteredNews;
+let showMore;
+let activeCategories;
+
+const allCategoryButton = document.querySelector('#all-category-button');
 allCategoryButton.classList.add('active');
-const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const dateSuffix=['th','st','nd','rd'];
-const newsCardLayout=document.querySelector('.news-card-layout');
-const showMoreButton=document.querySelector('.show-more-button');
-const categoriesContainer=document.querySelector('.categories-container');
-const categoryButtons=Array.from(document.querySelectorAll('.category-button'));
-const filterNewsInput=document.querySelector('.filter-news-input');
+
+const dateSuffix = ['th','st','nd','rd'];
+
+const newsCardLayout = document.querySelector('.news-card-layout');
+const showMoreButton = document.querySelector('.show-more-button');
+const categoriesContainer = document.querySelector('.categories-container');
+const header = document.querySelector('header');
+const noNewsMessage = document.querySelector('.no-news-message');
+
+const categoryButtons = Array.from( document.querySelectorAll('.category-button') );
+
+const filterNewsInput = document.querySelector('.filter-news-input');
+
+function initialiseVariables(){
+	filteredNews = newsData;
+	categoryFilteredNews = newsData;
+	showMore = true;
+	activeCategories = ['all'];
+}
+
 const highlightText=(text,searchTerm)=>{
-        if(!searchTerm){
-                return text;
-        }
-        const lowerText=text.toLowerCase();
-        let highlightedText='';
-        let startIndex=0;
-        let endIndex=lowerText.indexOf(searchTerm,startIndex);
-        while(endIndex!==-1){
-                highlightedText+=text.slice(startIndex,endIndex)+'<span class="highlight">'+text.substring(endIndex,endIndex+searchTerm.length)+'</span>';
-                startIndex=endIndex+searchTerm.length;
-                endIndex=lowerText.indexOf(searchTerm,startIndex);
-        }
-        highlightedText+=text.slice(startIndex);
-        return highlightedText;
+	if(!searchTerm){
+		return text;
+	}
+	const lowerText = text.toLowerCase();
+	let highlightedText = '';
+	let startIndex = 0;
+	let endIndex = lowerText.indexOf(searchTerm,startIndex);
+	while(endIndex !== -1){
+		highlightedText += `${text.slice(startIndex,endIndex)}<span class="highlight">${text.substring(endIndex,endIndex+searchTerm.length)}</span>`;
+		startIndex = endIndex + searchTerm.length;
+		endIndex = lowerText.indexOf(searchTerm,startIndex);
+	}
+	highlightedText += text.slice(startIndex);
+	return highlightedText;       
 }
+
 const filterNews=()=>{
-        const searchTerm=filterNewsInput.value.trim().toLowerCase();
-        filteredNews=categoryFilteredNews.filter((newsItem)=>{
-                return newsItem.title.toLowerCase().includes(searchTerm) || newsItem.content.toLowerCase().includes(searchTerm);
-        }).map((newsItem)=>{
-                const highligghtedTitle=highlightText(newsItem.title, searchTerm);
-                const highligghtedContent=highlightText(newsItem.content, searchTerm);
-                return { ...newsItem, title: highligghtedTitle, content: highligghtedContent };
-        });
-        initialLayout();
+	const searchTerm = filterNewsInput.value.trim().toLowerCase();
+	filteredNews=categoryFilteredNews
+		.filter(newsItem => {
+			return newsItem.title.toLowerCase().includes(searchTerm) || newsItem.content.toLowerCase().includes(searchTerm);
+		})
+		.map(newsItem => {
+			const highlightedTitle = highlightText(newsItem.title, searchTerm);
+			const highlightedContent = highlightText(newsItem.content, searchTerm);
+			return { ...newsItem, title: highlightedTitle, content: highlightedContent };
+		});
+
+	initialLayout();
 }
+
 const filterNewsByCategory=(activeCategories)=>{
-        filteredNews=activeCategories.includes('all')?newsData:newsData.filter((newsItem)=>activeCategories
-        .includes(newsItem.category));
+	filteredNews=activeCategories.includes('all') ? 
+		newsData 
+		: newsData.filter(newsItem => activeCategories.includes(newsItem.category));
 };
-categoriesContainer.addEventListener('click',(event)=>{
-        if(event.target.classList.contains('category-button')){
-                event.target.classList.toggle('active');
-               
-                if(event.target.dataset.category==='all'){
-                        categoryButtons.filter((button)=>button.classList.contains('active')&&button.dataset.category!=='all')
-                        .forEach((button)=>{
-                                button.classList.remove('active');
-                        });
-                }else{
-                        allCategoryButton.classList.remove('active');
-                }
-                const activeCategories=categoryButtons.filter((button)=>button.classList.contains('active'))
-                .map((button)=>button.dataset.category);
-                filterNewsByCategory(activeCategories);
-                categoryFilteredNews=filteredNews;
-                filterNews();
-        }
+
+categoriesContainer.addEventListener('click',event => {
+	if(event.target.classList.contains('category-button')){
+		event.target.classList.toggle('active');
+		
+		if(event.target.dataset.category === 'all'){
+			categoryButtons.filter(button => button.classList.contains('active') && button.dataset.category !== 'all')
+			.forEach(button => {
+				button.classList.remove('active');
+			});
+		}else{
+			allCategoryButton.classList.remove('active');
+		}
+		activeCategories = categoryButtons
+			.filter(button => button.classList.contains('active'))
+			.map(button => button.dataset.category);
+		filterNewsByCategory(activeCategories);
+		categoryFilteredNews = filteredNews;
+		filterNews();
+	}
 });
+
 filterNewsInput.addEventListener('input',()=>{
-        clearTimeout(filterNewsInput.dataset.timeoutId);
-        filterNewsInput.dataset.timeoutId=setTimeout(()=>{
-                clearTimeout(filterNewsInput.dataset.timeoutId);
-                filterNews();
-        },300);
-})
-showMoreButton.addEventListener('click',(event)=>{
-        if(showMoreButton.textContent==='Show less'){
-                showMoreButton.textContent='Show more';
-                initialLayout();
-        }else{
-                event.preventDefault();
-                loadAllNews();
-                showMoreButton.textContent='Show less';
-        }
+	clearTimeout(filterNewsInput.dataset.timeoutId);
+	filterNewsInput.dataset.timeoutId = setTimeout(()=>{
+		clearTimeout(filterNewsInput.dataset.timeoutId);
+		filterNews();
+	},300);
 });
+
+showMoreButton.addEventListener('click',(event)=>{
+	if(showMore){
+		event.preventDefault();
+		loadAllNews();
+		showMoreButton.textContent='Show less';
+		showMore = false;
+	}
+	else{
+		showMoreButton.textContent = 'Show more';
+		showMore = true;
+		header.scrollIntoView({behaviour:'smooth'});
+		initialLayout();
+	}
+});
+
 const createNewsCard=(newsItem)=>{
-        const dateString= newsItem.dateAndTime.split(',')[0];
-        const date=new Date(dateString.split('/').reverse().join('-'));
-        const newsCard = document.createElement('div');
-        newsCard.classList.add('news-card');
-        const newsTitle = document.createElement('h2');
-        newsTitle.classList.add('news-title');
-        newsTitle.innerHTML = newsItem.title;
-        const newsDate= document.createElement('p');
-        newsDate.classList.add('news-date');
-        newsDate.textContent = `${date.getDate()}${
-                dateSuffix[date.getDate()]||
-                dateSuffix[(date.getDate()-20)%10]||
-                dateSuffix[0]
-        } ${months[date.getMonth()]} ${date.getFullYear()}`;
-        const newsContent = document.createElement('p');
-        newsContent.classList.add('news-content');
-        newsContent.innerHTML = newsItem.content;    
-        newsCard.appendChild(newsTitle);
-        newsCard.appendChild(newsDate);
-        newsCard.appendChild(newsContent);
-        return newsCard;
+	const dateString = newsItem.dateAndTime.split(',')[0];
+	const date = new Date(dateString.split('/').reverse().join('-'));
+
+	const newsCard = document.createElement('div');
+	newsCard.classList.add('news-card');
+
+	const newsTitle = document.createElement('h2');
+	newsTitle.classList.add('news-title');
+	newsTitle.innerHTML = newsItem.title;
+
+	const newsDate = document.createElement('p');
+	newsDate.classList.add('news-date');
+	newsDate.textContent = `${date.getDate()}${
+			dateSuffix[date.getDate()]||
+			dateSuffix[(date.getDate()-20)%10]||
+			dateSuffix[0]
+	} ${date.toLocaleString('en-US', { month: 'long' })} ${date.getFullYear()}`;
+
+	const newsContent = document.createElement('p');
+	newsContent.classList.add('news-content');
+	newsContent.innerHTML = newsItem.content;  
+
+	newsCard.appendChild(newsTitle);
+	newsCard.appendChild(newsDate);
+	newsCard.appendChild(newsContent);
+
+	return newsCard;
 };
+
 const initialLayout=()=> {
-        newsCardLayout.innerHTML='';
-        showMoreButton.style.display=filteredNews.length>7 ? 'block' : 'none';
-        if(filteredNews.length===0){
-                const noNewsMessage=document.createElement('p');
-                noNewsMessage.classList.add('no-news-message');
-                noNewsMessage.textContent='No news available for this category.';
-                firstNewsCard.appendChild(noNewsMessage);
-                return;
-        }
-        filteredNews.slice(0,7).forEach((newsItem) => {
-                newsCardLayout.appendChild(createNewsCard(newsItem));
-        });
-        if(showMoreButton.textContent==='Show less'){
-                loadAllNews();
-        }
+	newsCardLayout.innerHTML = '';
+	showMoreButton.style.display = filteredNews.length>7 ? 'block' : 'none';
+	noNewsMessage.textContent = '';
+	if(activeCategories.length === 0){
+		noNewsMessage.textContent='Please select a category';
+		return;
+	}
+	if(filteredNews.length === 0){
+		noNewsMessage.textContent='No matching news found';
+		return;
+	}
+	filteredNews.slice(0,7).forEach(newsItem => {
+		newsCardLayout.appendChild(createNewsCard(newsItem));
+	});
+	if(!showMore){
+		loadAllNews();
+	}
 }
 
 const loadAllNews=() => {
-    filteredNews.slice(7).forEach((newsItem,index) => {
+    filteredNews.slice(7).forEach((newsItem) => {
         newsCardLayout.appendChild(createNewsCard(newsItem));
     });
 }
 
+sortNews();
+initialiseVariables();
 initialLayout();
